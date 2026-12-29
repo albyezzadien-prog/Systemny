@@ -2,189 +2,589 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Systemny — نظامك اليومي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Systemny</title>
   <style>
     :root {
       --bg: #0b0b0d;
-      --card: #151519;
+      --card: #141418;
+      --card-2: #1c1c22;
       --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f3f1ea;
+      --muted: #a49f91;
       --border: rgba(212, 175, 55, 0.25);
-      --text: #f5f5f7;
-      --muted: #9a9aa2;
+      --danger: #d9534f;
+      --ok: #38b778;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
+      padding: 16px 14px 32px;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.5;
     }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
     .header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
     }
-    .header h1 { margin: 0; font-size: 20px; color: var(--gold); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 20px;
+      background: var(--gold-soft);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--gold);
+    }
+
+    .sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 12px;
     }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
-    input, select, button {
-      border-radius: 10px;
+
+    .task-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .task-form {
+        grid-template-columns: 1.7fr 1fr auto;
+      }
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      padding: 10px 12px;
-      font-size: 14px;
     }
-    input, select {
-      flex: 1;
-      background: var(--bg);
+
+    input, select, textarea {
+      background: var(--card-2);
+      color: var(--text);
+      padding: 11px 12px;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 700;
+      transition: opacity 0.15s ease;
+    }
+
+    button:active { opacity: 0.8; }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
       color: var(--text);
     }
-    button {
-      background: var(--gold);
-      color: var(--bg);
-      font-weight: 700;
-      cursor: pointer;
+
+    .btn-danger {
+      background: rgba(217, 83, 79, 0.16);
+      color: #ff8c88;
+      border-color: rgba(217, 83, 79, 0.4);
+      padding: 6px 10px;
+      font-size: 12px;
+      flex-shrink: 0;
     }
+
+    .filters, .presets, .timer-actions, .backup-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--card-2);
+      color: var(--muted);
+    }
+
+    .chip.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .tasks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
     .task {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px 12px;
     }
-    .task:last-child { border-bottom: none; }
-    .done { text-decoration: line-through; color: var(--muted); }
-    .timer {
-      font-size: 36px;
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .task input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      overflow-wrap: anywhere;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .task.done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-tag {
+      font-size: 11px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      text-align: center;
+      font-size: 48px;
       font-weight: 800;
       color: var(--gold);
-      text-align: center;
-      margin: 8px 0 12px;
+      letter-spacing: 2px;
+      padding: 6px 0;
+      font-variant-numeric: tabular-nums;
     }
-    .gear {
-      width: 44px;
-      height: 44px;
-      transition: transform 0.5s linear;
+
+    .timer-actions button {
+      flex: 1 1 90px;
     }
-    .spinning { animation: spin 6s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--ok);
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <svg id="gear" class="gear" viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="34" stroke="#D4AF37" stroke-width="8" stroke-dasharray="14 8" />
-      <path d="M36 28H64L52 50L64 72H36L48 50L36 28Z" fill="#D4AF37" />
-    </svg>
-    <div>
-      <h1>Systemny</h1>
-      <small style="color: var(--muted)">الالتقاط السريع • الكتل الزمنية • التركيز</small>
-    </div>
-  </div>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">⧖</div>
+        <div>
+          <h1>Systemny</h1>
+          <p class="sub">الالتقاط السريع • الكتل الزمنية • التركيز</p>
+        </div>
+      </div>
+      <div class="badge" id="sessionsBadge">جلسات اليوم: 0</div>
+    </header>
 
-  <div class="card">
-    <div class="row">
-      <input id="taskInput" type="text" placeholder="أضف مهمة اليوم..." />
-      <select id="modeSelect">
-        <option value="عمل عميق">عمل عميق</option>
-        <option value="تنقل">تنقل</option>
-        <option value="مراجعة">مراجعة</option>
-      </select>
-      <button onclick="addTask()">إضافة</button>
-    </div>
-    <div id="taskList"></div>
-  </div>
+    <section class="card">
+      <form class="task-form" id="taskForm">
+        <input id="taskInput" type="text" placeholder="أضف مهمة اليوم..." required />
+        <select id="taskType" aria-label="نوع المهمة">
+          <option value="عمل عميق">عمل عميق</option>
+          <option value="إدارة وتنسيق">إدارة وتنسيق</option>
+          <option value="تعلم وتطوير">تعلم وتطوير</option>
+          <option value="شخصي">شخصي</option>
+        </select>
+        <button class="btn-gold" type="submit">إضافة</button>
+      </form>
 
-  <div class="card">
-    <div style="color: var(--muted); font-size: 13px;">مؤقت جلسة التركيز (25 دقيقة)</div>
-    <div id="timerDisplay" class="timer">25:00</div>
-    <div class="row">
-      <button onclick="startTimer()">ابدأ</button>
-      <button onclick="pauseTimer()">إيقاف</button>
-      <button onclick="resetTimer()">إعادة</button>
-    </div>
-  </div>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="الكل" type="button">الكل</button>
+        <button class="chip" data-filter="عمل عميق" type="button">عمل عميق</button>
+        <button class="chip" data-filter="إدارة وتنسيق" type="button">إدارة وتنسيق</button>
+        <button class="chip" data-filter="تعلم وتطوير" type="button">تعلم وتطوير</button>
+        <button class="chip" data-filter="شخصي" type="button">شخصي</button>
+      </div>
+
+      <ul class="tasks" id="taskList"></ul>
+    </section>
+
+    <section class="card">
+      <div class="timer-top">
+        <strong id="timerLabel">مؤقت جلسة التركيز (25 دقيقة)</strong>
+        <div class="presets">
+          <button class="chip" data-minutes="15" type="button">15 د</button>
+          <button class="chip active" data-minutes="25" type="button">25 د</button>
+          <button class="chip" data-minutes="50" type="button">50 د</button>
+        </div>
+      </div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-actions">
+        <button class="btn-gold" id="startBtn" type="button">ابدأ</button>
+        <button class="btn-ghost" id="pauseBtn" type="button">إيقاف</button>
+        <button class="btn-ghost" id="resetBtn" type="button">إعادة</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong>مراجعة نهاية اليوم ونسخ البيانات</strong>
+      <textarea id="dailyNotes" placeholder="أهم إنجاز اليوم، ما الذي تأجل، وما أولوية الغد..."></textarea>
+      <div class="backup-row">
+        <button class="btn-gold" id="exportBtn" type="button">تصدير JSON</button>
+        <button class="btn-ghost" id="importBtn" type="button">استيراد JSON</button>
+        <input id="importFile" type="file" accept="application/json" hidden />
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = "systemny_tasks_v1";
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let seconds = 25 * 60;
-    let interval = null;
+    const STORAGE_KEY = "systemny_v2_data";
+    const todayKey = new Date().toISOString().slice(0, 10);
 
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      renderTasks();
+    const defaultState = {
+      tasks: [],
+      notes: "",
+      sessionsByDate: { [todayKey]: 0 }
+    };
+
+    function cloneDefaultState() {
+      return {
+        tasks: [],
+        notes: "",
+        sessionsByDate: { [todayKey]: 0 }
+      };
     }
 
-    function addTask() {
-      const input = document.getElementById("taskInput");
-      const mode = document.getElementById("modeSelect").value;
-      const title = input.value.trim();
-      if (!title) return;
-      tasks.unshift({ id: Date.now(), title, mode, done: false });
-      input.value = "";
-      save();
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!raw) return cloneDefaultState();
+        return {
+          tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+          notes: typeof raw.notes === "string" ? raw.notes : "",
+          sessionsByDate: raw.sessionsByDate && typeof raw.sessionsByDate === "object"
+            ? raw.sessionsByDate
+            : { [todayKey]: 0 }
+        };
+      } catch {
+        return cloneDefaultState();
+      }
     }
 
-    function toggleTask(id) {
-      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
-      save();
+    let state = loadState();
+    let activeFilter = "الكل";
+    let presetMinutes = 25;
+    let remainingSec = presetMinutes * 60;
+    let intervalId = null;
+
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskType = document.getElementById("taskType");
+    const taskList = document.getElementById("taskList");
+    const dailyNotes = document.getElementById("dailyNotes");
+    const sessionsBadge = document.getElementById("sessionsBadge");
+    const statusMsg = document.getElementById("statusMsg");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerLabel = document.getElementById("timerLabel");
+
+    function setStatus(text) {
+      statusMsg.textContent = text;
+      setTimeout(() => {
+        if (statusMsg.textContent === text) statusMsg.textContent = "";
+      }, 2500);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSessions();
+    }
+
+    function renderSessions() {
+      const count = state.sessionsByDate[todayKey] || 0;
+      sessionsBadge.textContent = `جلسات اليوم: ${count}`;
     }
 
     function renderTasks() {
-      const list = document.getElementById("taskList");
-      if (!tasks.length) {
-        list.innerHTML = '<div style="color: var(--muted); font-size: 14px;">لا توجد مهام بعد.</div>';
+      const filtered = activeFilter === "الكل"
+        ? state.tasks
+        : state.tasks.filter(t => t.type === activeFilter);
+
+      taskList.innerHTML = "";
+      if (!filtered.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = "لا توجد مهام بعد.";
+        taskList.appendChild(p);
         return;
       }
-      list.innerHTML = tasks.map(t => `
-        <div class="task">
-          <span class="${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})">${t.title}</span>
-          <small style="color: var(--gold)">${t.mode}</small>
-        </div>
-      `).join("");
+
+      filtered.forEach(task => {
+        const li = document.createElement("li");
+        li.className = `task ${task.done ? "done" : ""}`;
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = task.done;
+        cb.addEventListener("change", () => {
+          task.done = cb.checked;
+          saveState();
+          renderTasks();
+        });
+
+        const title = document.createElement("span");
+        title.className = "task-title";
+        title.textContent = task.title;
+
+        const tag = document.createElement("span");
+        tag.className = "task-tag";
+        tag.textContent = task.type;
+
+        const del = document.createElement("button");
+        del.className = "btn-danger";
+        del.type = "button";
+        del.textContent = "حذف";
+        del.addEventListener("click", () => {
+          state.tasks = state.tasks.filter(t => t.id !== task.id);
+          saveState();
+          renderTasks();
+        });
+
+        main.append(cb, title, tag);
+        li.append(main, del);
+        taskList.appendChild(li);
+      });
     }
 
-    function updateTimer() {
-      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
-      const s = String(seconds % 60).padStart(2, "0");
-      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    function renderTimer() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const s = String(remainingSec % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+      timerLabel.textContent = `مؤقت جلسة التركيز (${presetMinutes} دقيقة)`;
     }
 
-    function startTimer() {
-      if (interval) return;
-      document.getElementById("gear").classList.add("spinning");
-      interval = setInterval(() => {
-        if (seconds > 0) {
-          seconds--;
-          updateTimer();
-        } else {
-          pauseTimer();
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+      } catch {}
+    }
+
+    taskForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        title,
+        type: taskType.value,
+        done: false
+      });
+      taskInput.value = "";
+      saveState();
+      renderTasks();
+    });
+
+    document.querySelectorAll("#filters .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll("#filters .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTasks();
+      });
+    });
+
+    document.querySelectorAll(".presets .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearInterval(intervalId);
+        intervalId = null;
+        presetMinutes = Number(btn.dataset.minutes);
+        remainingSec = presetMinutes * 60;
+        document.querySelectorAll(".presets .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTimer();
+      });
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      if (intervalId) return;
+      intervalId = setInterval(() => {
+        remainingSec -= 1;
+        if (remainingSec <= 0) {
+          clearInterval(intervalId);
+          intervalId = null;
+          remainingSec = presetMinutes * 60;
+          state.sessionsByDate[todayKey] = (state.sessionsByDate[todayKey] || 0) + 1;
+          saveState();
+          beep();
+          setStatus("اكتملت جلسة التركيز وتم تسجيلها.");
         }
+        renderTimer();
       }, 1000);
-    }
+    });
 
-    function pauseTimer() {
-      clearInterval(interval);
-      interval = null;
-      document.getElementById("gear").classList.remove("spinning");
-    }
+    document.getElementById("pauseBtn").addEventListener("click", () => {
+      clearInterval(intervalId);
+      intervalId = null;
+    });
 
-    function resetTimer() {
-      pauseTimer();
-      seconds = 25 * 60;
-      updateTimer();
-    }
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      clearInterval(intervalId);
+      intervalId = null;
+      remainingSec = presetMinutes * 60;
+      renderTimer();
+    });
 
+    dailyNotes.value = state.notes;
+    dailyNotes.addEventListener("input", () => {
+      state.notes = dailyNotes.value;
+      saveState();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `systemny-backup-${todayKey}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("تم تصدير النسخة الاحتياطية.");
+    });
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state = {
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          notes: typeof parsed.notes === "string" ? parsed.notes : "",
+          sessionsByDate: parsed.sessionsByDate && typeof parsed.sessionsByDate === "object"
+            ? parsed.sessionsByDate
+            : { [todayKey]: 0 }
+        };
+        dailyNotes.value = state.notes;
+        saveState();
+        renderTasks();
+        setStatus("تم استيراد البيانات بنجاح.");
+      } catch {
+        setStatus("ملف JSON غير صالح.");
+      }
+      importFile.value = "";
+    });
+
+    renderSessions();
     renderTasks();
-    updateTimer();
+    renderTimer();
   </script>
 </body>
 </html>
