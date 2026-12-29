@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Systemny — نظامك اليومي</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #151519;
+      --gold: #d4af37;
+      --border: rgba(212, 175, 55, 0.25);
+      --text: #f5f5f7;
+      --muted: #9a9aa2;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 20px; color: var(--gold); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    input, select {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+    }
+    button {
+      background: var(--gold);
+      color: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .task:last-child { border-bottom: none; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .timer {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+    .gear {
+      width: 44px;
+      height: 44px;
+      transition: transform 0.5s linear;
+    }
+    .spinning { animation: spin 6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg id="gear" class="gear" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="34" stroke="#D4AF37" stroke-width="8" stroke-dasharray="14 8" />
+      <path d="M36 28H64L52 50L64 72H36L48 50L36 28Z" fill="#D4AF37" />
+    </svg>
+    <div>
+      <h1>Systemny</h1>
+      <small style="color: var(--muted)">الالتقاط السريع • الكتل الزمنية • التركيز</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="taskInput" type="text" placeholder="أضف مهمة اليوم..." />
+      <select id="modeSelect">
+        <option value="عمل عميق">عمل عميق</option>
+        <option value="تنقل">تنقل</option>
+        <option value="مراجعة">مراجعة</option>
+      </select>
+      <button onclick="addTask()">إضافة</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+
+  <div class="card">
+    <div style="color: var(--muted); font-size: 13px;">مؤقت جلسة التركيز (25 دقيقة)</div>
+    <div id="timerDisplay" class="timer">25:00</div>
+    <div class="row">
+      <button onclick="startTimer()">ابدأ</button>
+      <button onclick="pauseTimer()">إيقاف</button>
+      <button onclick="resetTimer()">إعادة</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "systemny_tasks_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let seconds = 25 * 60;
+    let interval = null;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const mode = document.getElementById("modeSelect").value;
+      const title = input.value.trim();
+      if (!title) return;
+      tasks.unshift({ id: Date.now(), title, mode, done: false });
+      input.value = "";
+      save();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      save();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      if (!tasks.length) {
+        list.innerHTML = '<div style="color: var(--muted); font-size: 14px;">لا توجد مهام بعد.</div>';
+        return;
+      }
+      list.innerHTML = tasks.map(t => `
+        <div class="task">
+          <span class="${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})">${t.title}</span>
+          <small style="color: var(--gold)">${t.mode}</small>
+        </div>
+      `).join("");
+    }
+
+    function updateTimer() {
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (interval) return;
+      document.getElementById("gear").classList.add("spinning");
+      interval = setInterval(() => {
+        if (seconds > 0) {
+          seconds--;
+          updateTimer();
+        } else {
+          pauseTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(interval);
+      interval = null;
+      document.getElementById("gear").classList.remove("spinning");
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      seconds = 25 * 60;
+      updateTimer();
+    }
+
+    renderTasks();
+    updateTimer();
+  </script>
+</body>
+</html>
